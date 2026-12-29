@@ -1,0 +1,16 @@
+HORIZON — Sketchfab aircraft
+
+A320 by manilov.ap
+https://sketchfab.com/3d-models/a320-ec28bdee6c944688a19bef31ea33437f
+
+737 Max-8 (Free) by AMPG
+https://sketchfab.com/3d-models/737-max-8-free-197ae72ceb5441efa91b8bdc2ee37050
+
+Boeing 777- 300ER by Adam.White
+https://sketchfab.com/3d-models/boeing-777-300er-cfe500ad3fb14b9ba950dd5403f57ec1
+
+All three models are licensed under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Sketchfab GLBs obtained from https://huggingface.co/datasets/allenai/objaverse
+Changes at runtime include orientation, scaling, placement, Boeing cabin
+windows and paint materials. Original GLB files are included unchanged.

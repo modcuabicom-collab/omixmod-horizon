@@ -1,0 +1,13 @@
+HORIZON — Sketchfab aircraft
+
+F-16 Fighting Falcon by cdesrocher
+https://sketchfab.com/3d-models/f-16-fighting-falcon-031debe8efad46dd9ba362604707ebb1
+
+F-22 Raptor Jet - Toshueyi by Joanthan To
+https://sketchfab.com/3d-models/f-22-raptor-jet-toshueyi-c3a3e262744148a8ab6fd666e7c53cae
+
+Both models are licensed under Creative Commons Attribution 4.0.
+https://creativecommons.org/licenses/by/4.0/
+Sketchfab GLBs sourced via https://huggingface.co/datasets/allenai/objaverse
+Changes include closed canopies, scale and orientation adjustments and
+landing gear separation and animation. Speeds are game settings.

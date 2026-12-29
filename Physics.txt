@@ -1,0 +1,13 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Quantized mesh OK 9409
+737-800 0  alt 100.089674682617 spd 108.946395874023 vs 0.0 time 38.9833333333318
+737-800 1 İniş tamamlandı  •  1.01 m/s alt 0.0 spd 0.81519597768784 vs 1.01023066043854 time 74.2416666666718
+Toros  •  Eğitim 0  alt 100.006977539063 spd 37.9548301696777 vs 0.0 time 34.508333333332
+Toros  •  Eğitim 1 İniş tamamlandı  •  1.03 m/s alt 0.00000045776367 spd 0.82898473739624 vs 1.02860546112061 time 67.1666666666662
+Akdeniz  •  Çift turboprop 0  alt 100.04633026123 spd 67.6169967651367 vs 0.0 time 30.8249999999989
+Akdeniz  •  Çift turboprop 1 İniş tamamlandı  •  1.01 m/s alt 0.0 spd 0.82588708400726 vs 1.01022922992706 time 69.7000000000015
+Poyraz  •  İş jeti 0  alt 100.008511352539 spd 88.5974273681641 vs 0.0 time 33.0249999999988
+Poyraz  •  İş jeti 1 İniş tamamlandı  •  1.00 m/s alt 0.0 spd 0.82390940189362 vs 0.99976474046707 time 70.9833333333359
+Şimşek  •  Delta 0  alt 100.146983032227 spd 109.282562255859 vs 0.0 time 17.7916666666663
+Şimşek  •  Delta 1 İniş tamamlandı  •  1.05 m/s alt 0.0 spd 0.81865572929382 vs 1.0450564622879 time 72.6416666666705

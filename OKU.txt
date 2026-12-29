@@ -1,0 +1,168 @@
+OMIXMOD HORIZON   /   0.3   /   Godot 4.8 kaynak projesi
+ZIP dosyasını tamamen çıkarın. Godot Proje Yöneticisi içinden project.godot
+dosyasını seçin. İlk aktarım tamamlandığında F5 ile başlatın.
+
+GECE UÇUŞU
+Menüde Gece düğmesini seç veya uçuşta T tuşuyla gündüz ve gece arasında
+geçiş yap. Hava seçimi değişmez. İniş takımı açıkken yere yaklaştığında
+iniş farı otomatik yanar. N tuşu küçük haritayı açıp kapatır.
+
+İNİŞ TAKIMI VE JETLER
+G tuşu havada iniş takımını açar veya toplar. Hareket üç saniye sürer.
+Yerde takımlar kilitlidir. İnişten önce göstergede AÇIK yazmasını bekle.
+F-16 için 2.000 km/sa ve F-22 için 5.000 km/sa oyun hızları tanımlandı.
+Hızlanmak için kalkıştan sonra G ile takımları topla, F ile flapı 0'a
+getir, W ile tam gaz ver ve düz uç. Hızlar simülasyon için kurgusaldır.
+Model kaynakları ve lisansları Fighters/Credits.txt içinde yer alır.
+
+ROTA HAZIRLIĞI
+Kalkış düğmesi seçilen iki meydan arasındaki rota boyunca bina, yol, harita
+ve standart yükseklik verilerini hazırlar. Grafik kalitesi, uçuş koridorunun
+genişliğini belirler. Yaklaşma ve Şehir turu doğrudan başlar.
+İlk uçuşta eksik veriler indirilir. Uzun rotalarda Sonraki paketi indir ile
+devam edin. Menüye dön ile işlemi durdurabilirsiniz. Kaydedilenler korunur.
+Beklemeden uç seçerseniz eksik veriler uçuşta normal akışla yüklenir.
+Kalkış bölgesinin 3B hazırlığını Enter ile atlayabilirsiniz.
+Bölge dosyaları user://horizon_routes_v1 içinde kalır ve otomatik silinmez.
+Her dosya yalnızca bir kez saklanır. Uzun rotalar önemli disk alanı kullanabilir.
+Cesium ion ve canlı hava durumu için internet gerekir. Koridor dışındaki
+bölgeler ve farklı harita ölçekleri ayrıca veri isteyebilir.
+https://openfreemap.org/tos/
+
+ŞEHİR TURU
+Varış alanına LTAF yazın, Açık hava seçin, Cesium alanını boş bırakın.
+ŞEHİR TURU düğmesiyle Adana üzerinde başlayın. Önce P ile duraklatıp
+verilerin yüklenmesini bekleyebilirsiniz. M haritayı büyütür veya küçültür.
+Büyük haritada tekerlek imlecin altındaki noktaya yakınlaşıp uzaklaşır.
+Sol tuşla sürükleyin. Çift tık veya Home ile tüm rotayı yeniden gösterin.
+N haritayı gizler veya gösterir. + ve - ölçeği değiştirir. L havadaki yer
+adlarını açar ve kapatır. Tur, varış noktasının 45 km çevresinde nüfus ve
+mesafeye göre bir yerleşim seçer. Bulamazsa meydan yakınında başlar.
+Başlangıç yüksekliği meydanın 850 m üstüdür. Dağlık arazide çarpma riski var.
+Yeşil ok uçağı, yeşil çizgi uçuş izini gösterir. Mor çizgi kalkış ve
+varış meydanlarının koordinatları arasındaki büyük daire rotasıdır.
+Kesikli sarı çizgi anlık konumdan varışa yönelir. Kalan mesafe ve
+hedef yönü uçuşta güncellenir. Yayınlanmış hava yolları veya yaklaşma
+prosedürleri kullanılmaz. Uzak harita katmanları için internet gerekebilir.
+Haritanın üstü kuzeydir. Mesafe cetveli yerine alt satırda harita genişliği
+km olarak gösterilir. En yakın yerleşim idari sınır tespiti değildir.
+
+ARAZİ VE ŞEHİRLER
+Kalkış ve varış kutularına şehir veya havalimanı adı yazın. Türkçe
+karakterler isteğe bağlıdır. En fazla 40 sonuç listelenir. Doğrudan
+eşleşme yoksa katalogdaki yerleşime 125 km içindeki seçenekler gösterilir.
+Listede yer adıyla birlikte verilen km değeri kuş uçuşu mesafedir. Kısa
+pistlerde hafif uçak seçin. Pist uzunluğu kalkışa yetmezse Şehir Turu seçin.
+Heliport, kapalı saha, balon ve su üsleri hariçtir. 85° ötesindeki üç kutup
+meydanı sabit konumlu yerel sahne kullanır. Burada harita ve şehir akışı yoktur.
+Sadece kalkış ve varış pistleri oluşturulur. Katalog çevrimdışıdır.
+
+Mini harita gerçek vektör yol, su ve yerleşim katmanlarını kullanır.
+GeoNames cities5000 verisinden 70.295 yer adı projede bulunur. Bazı köyler
+eksiktir. Harita ve çevre için OpenFreeMap TileJSON ve yakın karolar indirilir.
+Sunucuya istenen karo koordinatları gider. Bölge verisi mevcut değilse ok,
+iz, meydanlar ve yer adları çalışır. İnternet yokken Çukurova–Adana hattı
+ve Mersin ile Tarsus çevresinden örnekler dahil 121 vektör karosu hazırdır.
+Z10 mini harita ve Z14 yakın çevre için kullanılır. Uçağın çevresinde
+Ekonomik 3×3, Dengeli 5×5, Yüksek 7×7 bina ve yol karosu ister.
+35 m/s üzerindeki uçuşlarda hareket yönünde ek karolar önceden yüklenir.
+Arkada kalan en fazla 40 ek karo, yaklaşık 160 MiB geometri bütçesi ve
+22 km mesafe sınırıyla saklanır. Sınıra ulaşınca eski bölgeler serbest bırakılır.
+İlk kez ziyaret edilen bir bölgede internet hızına göre gecikme olabilir.
+Vektör ve standart DEM verisi kullanıcı klasöründeki horizon_tiles_v1
+içinde en fazla 256 yuvada saklanır. Her yuva 1 MiB veri alır. Bir haftadan
+eski karolar yeniden istenir. Bağlantı yoksa eldeki eski kopya kullanılabilir.
+Önbellek kalıcı bir çevrimdışı harita değildir. Yeni karolar eskilerin yerini alır.
+Cesium verileri bu önbelleğe kaydedilmez. Binalar gerçek taban
+geometrisinden üretilir. Yükseklikler kaynakta tahmini olabilir. Cepheler
+ve yol genişlikleri temsili, köprüler yaklaşık, tüneller gizlidir. Ayrıntı
+ve kapsama bölgeye bağlıdır. Araziyle kesişmeler ve karo sınırlarında
+boşluklar olabilir. Görsel katman için bina çarpışması uygulanmamıştır.
+Kutup bölgeleri dışında arazi indirilemezse 3B çevre zemini bekler.
+
+OpenFreeMap https://openfreemap.org/  © OpenMapTiles https://openmaptiles.org/
+© OpenStreetMap contributors https://www.openstreetmap.org/copyright
+OSM verisi ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/
+Dağıtılan .bin vektör karoları orijinal MVT biçimindedir.
+GeoNames https://www.geonames.org/ CC BY 4.0, ad ve konumlar hücrelere ayrıldı.
+https://creativecommons.org/licenses/by/4.0/
+
+İLK UÇUŞ
+Çukurova (LTDB 03R) → Adana Şakirpaşa (LTAF 05). Hava olarak Açık seçin ve
+Cesium kutusunu boş bırakın. Bu rotanın yer şekilleri pakete dahildir.
+Kalkış seçin. W ile tam gaz verin. HUD'daki hıza erişince aşağı ok ile kısa süre
+burnu kaldırın. Havada yukarı okla tırmanış açısını azaltın. A/D ile yatıp dönün.
+Kanatları tekrar düzeltmek için ters yöne hafifçe kumanda verin. Pusula oku
+hedef meydanın merkezini gösterir. Piste yaklaşmak için önce pist ekseninin
+gerisine geçin. Son yaklaşma ekranındaki yanal ve düşey sapmaları sıfıra yaklaştırın.
+Hız için kalkış hızının yaklaşık 1,12 katını deneyin. F ile flap ayarlayın.
+Yere yaklaşırken gazı kesin, burnu hafifçe kaldırın ve teker koyunca fren yapın.
+
+Son Yaklaşma seçimi varış pistinin önünde başlar. Sakin havada otomatik yaklaşma
+ve frenlemeyi izleyin. H veya bir kumanda ile devralabilirsiniz. Güçlü rüzgârda,
+kısa pistlerde ya da dağlık yaklaşmalarda yardım başarı garantisi vermez.
+W/S güç   ↓/↑ burun   A/D yatış ve yer yönü   Q/E dümen   Boşluk fren
+ÖN GÖRÜŞ HUD
+C ile ön görüşe geçince HUD açılır. U ile klasik göstergelere dönebilirsiniz.
+M ile büyük harita açıkken HUD gizlenir. Sarı işaret uçağın burnunu,
+kanatlı halka havadaki hareket yönünü gösterir. Halka görüntüleme sınırında
+sarı olur. HDG uçak yönü, BRG hedef yönü, TAS hava hızı, GS yer hızı,
+VR kalkış için burun kaldırma hızıdır. HUD üzerinde V/S ft/dakika cinsindendir.
+Yaklaşmada alt ve sağ taraftaki mavi işaretler pist merkezine ve simülasyondaki
+3° alçalma hattına göre sapmayı gösterir. Bunlar gerçek ILS sinyali değildir.
+
+Pusulada sarı değer uçağın baktığı yönü, mor ok varış yönünü gösterir.
+Turkuaz baklava uçağın yer üzerindeki hareket yönüdür. Yapay ufukta
+mavi gökyüzünü, kahverengi yeri gösterir. L sola, R sağa yatıştır.
+MSL deniz seviyesinden, AGL yerden yüksekliği gösterir. Dikey hız m/s
+birimindedir. Hava hızı simülasyondaki rüzgâra göre hesaplanır.
+C takip / ön görüş / yan / önden   F flap 0-1-2   R tekrar   P duraklat   Esc menü
+Şehir adını yazıp listeden tıklayın veya ↑/↓ ve Enter ile seçin. Esc düzenlemeyi iptal eder.
+⇅ kalkış ve varışı değiştirir. İsterseniz ICAO ve IATA kodlarını da kullanabilirsiniz.
+Grafik performansı düşükse Grafik kalitesi ayarını Ekonomik yapın.
+Forward+ modunda ekran alanı yansımaları (SSR) etkindir. Ekran dışındaki
+nesneler ve saydam bulut katmanı SSR ile yansımaz. Grafik kalitesi ayarı
+yansıma adımlarını, dalga ayrıntısını, bulutları ve ormanları birlikte değiştirir.
+Güneş huzmelerini görmek için Parçalı bulutlu havada bulut tabanının
+altından güneş yönüne bakın. Dalgalar rüzgâr ve fırtına ile güçlenir.
+Su teması ortalama deniz seviyesine göre hesaplanır.
+
+VERİ VE SINIRLAR
+48.079 kara meydanı. 30.268 kayıtta kullanılabilir uzunluk, 17.811 kayıtta
+SIM etiketli 2600 m oyun pisti var. Pist verisi ve yönü eksik olabilir.
+Koordinat yoksa meydan merkezi ve yaklaşık yön kullanılır. Kule ve hangarlar
+temsili, bina çarpışması yok. Pistler düzleştirilmiştir. Sadece seçilen iki
+meydan çizilir. Arazi kuzey/güney 85° ile sınırlı, yerel düzlem belli aralıklarla
+yeniden merkezlenir. Renkler işlemseldir. Uydu fotoğrafı yok.
+Dağ yükseklikleri örneklenir, metre cinsinden kullanılır. DEM çözünürlüğü,
+düşey referans ve pist düzleştirme farkları olabilir. DEM yoksa deniz düzlemi
+görünür. Dağ teması yükseklik örneğine göre hesaplanır.
+737 önceki OMIXMOD projesinin GLB modelidir. Diğer dört tasarım kodla oluşur.
+Uçuş dinamiği sadeleştirilmiş kuvvet modelidir. Üretici performans verisine
+göre kalibre edilmemiştir. Gerçek uçuş eğitimi veya seyrüsefer için kullanmayın.
+Sabit güneş açısı, hacimsel bulut örneklemesi, ışık saçılımı, yağmur ve şimşek.
+Canlı mod uçuş koordinatlarını Open-Meteo'ya yollar. Yaklaşık 10 dakikada veya
+konum belirgin şekilde değiştiğinde yeniler. Yüzey havası yüksekte de uygulanır.
+Meteoroloji istasyonu veya radar görüntüsü değildir. Ağ hatasında son ayar kalır.
+
+CESIUM ION
+https://ion.cesium.com/tokens üzerinden kişisel kullanımınıza uygun, yalnızca
+gerekli okuma erişimi olan bir token oluşturun. World Terrain (asset 1) erişimi
+gerekir. Jetonu menüye yapıştırın. Dosyaya yazılmaz. Erişim başarısızsa
+başlangıçta DEM'e geçilir. Tekil karo hataları eksik arazi bırakabilir.
+Canlı ion testi anahtar olmadığı için yapılmadı. Ücretsiz planların kullanım
+koşullarını ve kotaları dağıtımdan önce kontrol edin.
+https://cesium.com/platform/cesium-ion/pricing/
+https://github.com/CesiumGS/quantized-mesh
+Open-Meteo CC BY 4.0 https://open-meteo.com/   https://creativecommons.org/licenses/by/4.0/
+OurAirports açık veri https://ourairports.com/data/
+LTDB 03R pist eşikleri ve yönü DHMİ AIP AD 2.12
+https://www.dhmi.gov.tr/AIPDocuments/LT_AD_2_LTDB_en.pdf
+Terrain Tiles via AWS https://registry.opendata.aws/terrain-tiles/
+Mapzen ve veri sağlayıcıları için Terrain.txt dosyasına bakın.
+Godot MIT https://godotengine.org/license/ ve https://godotengine.org/license/#third-party-licenses
+Kaynaktan test komutları
+godot --headless --script test.gd
+godot --headless --script test_osm.gd
+godot --headless --script test_osm.gd -- --online
+godot --headless -- --test

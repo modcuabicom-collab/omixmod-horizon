@@ -1,0 +1,25 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+VECTOR 18 Sarıhamzalı · TR houses 452 roads 3482
+CHECK 0 (35.2295, 36.95198) tiles=9 height=14.7119140625 1
+LTAF İniş tamamlandı  •  1.01 m/s 1.01018762588501
+VECTOR 10 Sarıhamzalı · TR houses 4 roads 232
+CHECK 1 (35.2524, 36.96555) tiles=9 height=17.1304904945791 19
+LTAF İniş tamamlandı  •  1.03 m/s 1.02858924865723
+VECTOR 11 Sarıhamzalı · TR houses 3 roads 131
+CHECK 2 (35.24322, 36.96011) tiles=9 height=16.4961242675781 34
+LTAF İniş tamamlandı  •  1.01 m/s 1.01020240783691
+VECTOR 11 Sarıhamzalı · TR houses 3 roads 131
+CHECK 3 (35.23949, 36.9579) tiles=9 height=16.5364265441895 32
+LTAF İniş tamamlandı  •  1.00 m/s 0.9997376203537
+VECTOR 11 Sarıhamzalı · TR houses 3 roads 131
+CHECK 4 (35.23246, 36.95374) tiles=9 height=15.0 19
+LTAF İniş tamamlandı  •  1.05 m/s 1.04504418373108
+TOUR Adana · TR 11791 binalar 26692 yollar 844.256402549271
+FIELD KLAX (-118.4214, 33.93563) 
+FIELD RJTT (139.7869, 35.56538) 
+FIELD YSSY (151.1718, -33.92996) 
+FIELD FAOR (28.23448, -26.14571) 
+FIELD SBGR (-46.48265, -23.43409) 
+FIELD LTFM (28.72705, 41.29822) 
+FIELD NZSP (-1.0, -90.0) 
