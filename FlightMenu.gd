@@ -247,8 +247,8 @@ func setup(host):
  app.mp_toggle.toggled.connect(func(on):app.mp_toggle.text="Açık" if on else "Kapalı")
  put(app.mp_toggle,239,500,197,38)
  decorate(app.mp_server)
- app.mp_server.placeholder_text="wss://horizon-multiplayer.onrender.com"
- app.mp_server.text="wss://horizon-multiplayer.onrender.com"
+ app.mp_server.placeholder_text="wss://omixmod-horizon.onrender.com"
+ app.mp_server.text="wss://omixmod-horizon.onrender.com"
  put(app.mp_server,24,544,412,36)
  for i in 3:
   var btn=Button.new()
