@@ -19,6 +19,17 @@ var result=""
 var impact_velocity=Vector3.ZERO
 var crashed=false
 var assist=false
+var ap_enabled=false
+var speed_hold=false
+var hold_speed=0.
+var alt_hold=false
+var hold_alt=0.
+var ap_alt=1200.
+var ap_speed=0.
+var ap_course=0.
+var fuel=1.0
+var engine_fail=false
+var windshear=false
 var rate=Vector3.ZERO
 var rho=1.225
 var vr=0.
@@ -39,6 +50,34 @@ func toggle_gear():
   return
  gear_lock=0.
  gear_down=not gear_down
+
+func toggle_ap(floor_y,course_deg):
+ ap_enabled=not ap_enabled
+ if ap_enabled:
+  assist=false
+  speed_hold=false
+  alt_hold=false
+  ap_course=course_deg
+  ap_alt=maxf(pos.y,floor_y+t[7]+650.) if ground or agl<250. else pos.y
+  ap_speed=vr*1.65
+  if limit_kmh>0.:ap_speed=minf(ap_speed,limit_kmh/3.6*0.85)
+
+func toggle_speed_hold():
+ if ground or result!="":
+  speed_hold=false
+  return
+ speed_hold=not speed_hold
+ if speed_hold:
+  hold_speed=maxf(speed,vr*1.12)
+  if limit_kmh>0.:hold_speed=minf(hold_speed,limit_kmh/3.6)
+
+func toggle_alt_hold():
+ if ground or result!="":
+  alt_hold=false
+  return
+ alt_hold=not alt_hold
+ if alt_hold:
+  hold_alt=pos.y
 
 func gear_label():
  if gear_lock>0.:return "KİLİTLİ"
@@ -79,13 +118,22 @@ func step(dt,control,throttle,brake,field,offset,floor_y):
  rho=clampf(1.225*exp(-pos.y/9390.)*288.15/(273.15+temp),.10,1.52)
  vr=t[6]*sqrt(1.225/rho)
  var air_motion=wind+Vector3(sin(elapsed*1.7),.45*sin(elapsed*2.9),cos(elapsed*2.2))*gust
+ if windshear and not ground:
+  air_motion+=Vector3(sin(elapsed*3.9)*14.,sin(elapsed*2.7)*6.5-2.5,cos(elapsed*4.3)*14.)
  var flow=vel-air_motion
  speed=flow.length()
  var f=forward()
  var side=f.cross(Vector3.UP)
  var q=.5*rho*speed*speed*t[2]
  var path=atan2(flow.y,maxf(1,flow.dot(f)))
- if control.length()>.03 or throttle!=0 or brake:assist=false
+ if control.length()>.03 or throttle!=0 or brake:
+  assist=false
+  ap_enabled=false
+ if brake:speed_hold=false
+ if absf(control.x)>.03 or brake:alt_hold=false
+ if ground:
+  speed_hold=false
+  alt_hold=false
  if assist and not ground:
   var dist=local.y-field[4]*.5
   var err=dist*.0524+13-(pos.y-field[7]-t[7])
@@ -98,8 +146,39 @@ func step(dt,control,throttle,brake,field,offset,floor_y):
   var req=(q*(t[8]+.018*flap+t[9]*need*need)+t[1]*(9.81*sin(path)+(target-speed)*.7))/t[3]
   power=clampf(req,0,1)
   heading=lerp_angle(heading,deg_to_rad(field[6])-clampf(local.x*.004,-.25,.25),dt)
+ elif ap_enabled:
+  if ground:
+   heading=lerp_angle(heading,deg_to_rad(field[6]),dt*1.5)
+   bank=move_toward(bank,0.,dt*2.)
+   flap=1
+   gear_down=true
+   power=1.0
+   if speed>vr*.92:pitch=move_toward(pitch,.14,dt*.25)
+  else:
+   if agl>45.:
+    gear_down=false
+    flap=0
+   var hdg_err=wrapf(deg_to_rad(ap_course)-heading,-PI,PI)
+   var target_bank=clampf(-hdg_err*.8,-.42,.42)
+   bank=move_toward(bank,target_bank,dt*.55)
+   heading+=dt*(-9.81*tan(bank)/maxf(speed,18.))
+   var alt_err=ap_alt-pos.y
+   var target_vy=clampf(alt_err*.12,-12.,12.)
+   var need=t[1]*(9.81+(target_vy-vel.y)*1.1)/maxf(q,1.)
+   var trim=(need-.24-flap*.23)/5.45
+   pitch=move_toward(pitch,path+clampf(trim,-.14,.24),dt*.5)
+   var req=(q*(t[8]+.018*flap+t[9]*need*need)+t[1]*(9.81*sin(path)+(ap_speed-speed)*.55))/t[3]
+   power=clampf(req,.08,1.)
  else:
-  power=clampf(power+throttle*dt*.31,0,1)
+  if speed_hold and not ground:
+   if throttle!=0:
+    var max_s=limit_kmh/3.6 if limit_kmh>0. else 400.
+    hold_speed=clampf(hold_speed+throttle*dt*35.,vr*1.05,max_s)
+   var cl_est=clampf(.24+5.45*(pitch-path)+.23*flap,-1.23,1.59+.20*flap)
+   var req=(q*(t[8]+.018*flap+t[9]*cl_est*cl_est)+t[1]*(9.81*sin(path)+(hold_speed-speed)*.75))/t[3]
+   power=clampf(req,0.,1.)
+  else:
+   power=clampf(power+throttle*dt*.31,0,1)
   var rot=clampf((speed/vr-.69)*3.,0,1)
   rate=rate.lerp(Vector3(control.x*.33,control.y*.77,control.z*.23),minf(1,dt*5))
   pitch+=rate.x*dt*rot
@@ -108,11 +187,25 @@ func step(dt,control,throttle,brake,field,offset,floor_y):
    if control.x<=0:pitch=move_toward(pitch,0,dt*.17)
    heading+=(control.z+control.y)*dt*.37*clampf(vel.length()*.17,0,1)/(1+vel.length()*.035)
   else:
-   pitch=clampf(pitch,-1.18,1.18)
+   if alt_hold:
+    var alt_err=hold_alt-pos.y
+    var target_vy=clampf(alt_err*.15,-12.,12.)
+    var need=t[1]*(9.81+(target_vy-vel.y)*1.2)/maxf(q,1.)
+    var trim=(need-.24-flap*.23)/5.45
+    pitch=move_toward(pitch,path+clampf(trim,-.14,.24),dt*.55)
+   else:
+    pitch=clampf(pitch,-1.18,1.18)
    bank=clampf(bank-rate.y*dt,-1.38,1.38)
    heading+=dt*(rate.z-9.81*tan(bank)/maxf(speed,18))
    if speed<vr*.8 or stall:pitch=move_toward(pitch,path-.08,.33*dt)
  spool=move_toward(spool,power,dt*(.8 if t[5]<10 else .34))
+ if not ground or power>.05:
+  fuel=maxf(0.,fuel-(0.00018+spool*0.00075)*dt)
+ if fuel<=0.:
+  power=0.
+  spool=move_toward(spool,0.,dt*.6)
+  ap_enabled=false
+  speed_hold=false
  alpha=clampf(pitch-path,-1.45,1.45)
  stall=absf(alpha)>.29 and not ground
  var cl=clampf(.24+5.45*alpha+.23*flap,-1.23,1.59+.20*flap)
@@ -123,7 +216,7 @@ func step(dt,control,throttle,brake,field,offset,floor_y):
   var demand=clampf(1.+alpha*speed*.16,-4.,9.)
   cl=lerpf(cl,demand*t[1]*9.81/q,fast)
  var drag=t[8]+t[9]*cl*cl+.018*flap+.65*pow(sin(alpha),2)+.012*gear
- var thrust=spool*t[3]*pow(rho/1.225,.76)
+ var thrust=spool*t[3]*pow(rho/1.225,.76)*(0.42 if engine_fail else 1.0)
  if fast>0.:
   var target=limit_kmh/3.6
   var clean=(1.-gear)*(1. if flap==0 else .55)

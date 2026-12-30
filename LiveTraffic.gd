@@ -232,6 +232,7 @@ func tick(ll,dt):
 		var pitch=0.0 if p.ground else clampf(atan2(p.vrate,maxf(p.speed,45.0)),-0.25,0.25)
 		p.node.rotation=Vector3(pitch,-rad,0.0)
 		p.node.rig.apply(1.0 if p.ground else 0.0)
+		p.node.spin(dt,0.2 if p.ground else 0.72)
 	if overlay.visible:overlay.queue_redraw()
 
 func _draw_labels():

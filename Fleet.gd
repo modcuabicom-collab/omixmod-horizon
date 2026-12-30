@@ -23,6 +23,9 @@ const AIRLINERS={
 var props=[]
 var paints=[]
 var gear=[]
+var flames=[]
+var vapor_mesh
+var vapor_mat
 var rig=preload("res://GearRig.gd").new()
 func material(c,metal=.28,rough=.31):
  var m=StandardMaterial3D.new()
@@ -60,7 +63,114 @@ func wing(side,root,tip,chord,end_chord,back,y,mat):
  piece(st.commit(),Vector3.ZERO,Vector3.ONE,mat)
 func create(id,paint):
  create_visual(id,paint)
+ create_flames(id)
+ create_vapor(id)
  rig.setup(self,id,TYPES[id][7])
+
+func create_vapor(id):
+ if not id in [8,9]:return
+ var t=TYPES[id]
+ vapor_mesh=MeshInstance3D.new()
+ var box=BoxMesh.new()
+ box.size=Vector3(2.0,2.0,2.0)
+ vapor_mesh.mesh=box
+ vapor_mesh.scale=Vector3(t[4]*0.92,t[4]*0.92,t[5]*0.82)
+ vapor_mesh.position=Vector3(0.0,0.2,t[5]*0.06)
+ vapor_mesh.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ vapor_mat=ShaderMaterial.new()
+ vapor_mat.shader=preload("res://VaporCone.gdshader")
+ vapor_mat.set_shader_parameter("intensity",0.0)
+ vapor_mesh.material_override=vapor_mat
+ vapor_mesh.visible=false
+ add_child(vapor_mesh)
+
+func set_vapor(speed_kmh):
+ if not vapor_mesh:return
+ var val=smoothstep(1000.0,1140.0,speed_kmh)
+ vapor_mesh.visible=val>0.01
+ if vapor_mesh.visible:
+  vapor_mat.set_shader_parameter("intensity",val)
+
+func create_flames(id):
+ if id in [1,2]:return
+ var positions=[]
+ var radius=0.55
+ var fighter=id in [4,8,9]
+ match id:
+  0:
+   positions=[Vector3(-6.2,-1.25,1.8),Vector3(6.2,-1.25,1.8)]
+   radius=0.65
+  3:
+   positions=[Vector3(-1.38,-0.21,5.35),Vector3(1.38,-0.21,5.35)]
+   radius=0.42
+  4:
+   positions=[Vector3(-0.71,0.02,5.45),Vector3(0.71,0.02,5.45)]
+   radius=0.48
+  5:
+   positions=[Vector3(-5.8,-1.2,1.5),Vector3(5.8,-1.2,1.5)]
+   radius=0.62
+  6:
+   positions=[Vector3(-6.1,-1.2,1.6),Vector3(6.1,-1.2,1.6)]
+   radius=0.65
+  7:
+   positions=[Vector3(-10.6,-2.0,3.0),Vector3(10.6,-2.0,3.0)]
+   radius=1.05
+  8:
+   positions=[Vector3(0.0,-0.05,7.3)]
+   radius=0.52
+  9:
+   positions=[Vector3(-0.72,0.0,8.9),Vector3(0.72,0.0,8.9)]
+   radius=0.48
+ if positions.is_empty():return
+ var grad=Gradient.new()
+ if fighter:
+  grad.offsets=PackedFloat32Array([0.0,0.22,0.58,1.0])
+  grad.colors=PackedColorArray([Color(0.85,0.95,1.0,0.95),Color(0.35,0.75,1.0,0.85),Color(1.0,0.55,0.12,0.55),Color(1.0,0.2,0.0,0.0)])
+ else:
+  grad.offsets=PackedFloat32Array([0.0,0.25,0.65,1.0])
+  grad.colors=PackedColorArray([Color(1.0,0.95,0.78,0.9),Color(1.0,0.62,0.18,0.75),Color(0.95,0.28,0.05,0.4),Color(0.4,0.08,0.0,0.0)])
+ var ramp=GradientTexture1D.new()
+ ramp.gradient=grad
+ var scale_curve=Curve.new()
+ scale_curve.add_point(Vector2(0.0,1.0))
+ scale_curve.add_point(Vector2(0.4,0.72))
+ scale_curve.add_point(Vector2(1.0,0.08))
+ var scale_tex=CurveTexture.new()
+ scale_tex.curve=scale_curve
+ var sphere=SphereMesh.new()
+ sphere.radius=radius
+ sphere.height=radius*2.0
+ sphere.radial_segments=8
+ sphere.rings=4
+ var mat=StandardMaterial3D.new()
+ mat.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+ mat.blend_mode=BaseMaterial3D.BLEND_MODE_ADD
+ mat.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+ mat.vertex_color_use_as_albedo=true
+ mat.no_depth_test=false
+ sphere.material=mat
+ for pos in positions:
+  var gp=GPUParticles3D.new()
+  gp.position=pos
+  gp.amount=32
+  gp.lifetime=0.22
+  gp.local_coords=true
+  gp.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  gp.draw_pass_1=sphere
+  var pm=ParticleProcessMaterial.new()
+  pm.direction=Vector3(0,0,1)
+  pm.spread=5.0
+  pm.gravity=Vector3.ZERO
+  pm.initial_velocity_min=14.0
+  pm.initial_velocity_max=22.0
+  pm.scale_min=0.75
+  pm.scale_max=1.15
+  pm.scale_curve=scale_tex
+  pm.color_ramp=ramp
+  gp.process_material=pm
+  gp.emitting=false
+  add_child(gp)
+  flames.append([gp,pm,fighter])
 
 func create_visual(id,paint):
  var color=material(paint,.38,.23)
@@ -177,3 +287,15 @@ func prop(p,size,m):
   block(Vector3(-sin(a),cos(a),0)*size*.5,Vector3(.12,size,.054),m,hub).rotation.z=a
 func spin(dt,throttle):
  for p in props:p.rotation.z+=dt*(6+throttle*93)
+ var t=clampf(throttle,0.0,1.0)
+ for entry in flames:
+  var gp=entry[0]
+  var pm=entry[1]
+  var fighter=entry[2]
+  gp.emitting=t>0.12
+  gp.amount_ratio=clampf((t-0.12)/0.88,0.0,1.0)
+  var boost=1.35 if (fighter and t>0.7) else 1.0
+  pm.initial_velocity_min=(10.0+t*26.0)*boost
+  pm.initial_velocity_max=(16.0+t*38.0)*boost
+  pm.scale_min=(0.45+t*0.55)*boost
+  pm.scale_max=(0.75+t*0.75)*boost

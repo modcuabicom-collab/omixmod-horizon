@@ -18,21 +18,56 @@ var next=0.
 var lastpos=Vector2.ZERO
 var thunder=AudioStreamPlayer.new()
 var night=false
+var time_mode=0
 var daylight
 var starlight=ShaderMaterial.new()
 
-func set_night(enabled):
- night=enabled
+func set_time_mode(m):
+ time_mode=posmod(m,4)
+ night=time_mode==3
  RenderingServer.global_shader_parameter_set("horizon_night",night)
  env.sky.sky_material=starlight if night else daylight
- sun.light_color=Color("92baff" if night else "fff0d8")
- env.ambient_light_color=Color("7495cb" if night else "b4ceec")
- env.ambient_light_energy=.12 if night else .65
- env.glow_enabled=night and DisplayServer.get_name()!="headless"
- env.glow_intensity=.72
- env.glow_bloom=.035
- sun.light_energy=(.14 if night else 1.45)*(1.-storm*.8)
+ match time_mode:
+  0:
+   sun.rotation_degrees=Vector3(-42,148,0)
+   sun.light_color=Color("fff0d8")
+   daylight.sky_top_color=Color("2867aa")
+   daylight.sky_horizon_color=Color("7899ba")
+   daylight.ground_bottom_color=Color("45596a")
+   env.ambient_light_color=Color("b4ceec")
+   env.ambient_light_energy=.65
+  1:
+   sun.rotation_degrees=Vector3(-7,72,0)
+   sun.light_color=Color("ffad6e")
+   daylight.sky_top_color=Color("2a4d7d")
+   daylight.sky_horizon_color=Color("e89166")
+   daylight.ground_bottom_color=Color("3a3542")
+   env.ambient_light_color=Color("cfa18a")
+   env.ambient_light_energy=.46
+  2:
+   sun.rotation_degrees=Vector3(-6,-108,0)
+   sun.light_color=Color("ff8c4a")
+   daylight.sky_top_color=Color("233764")
+   daylight.sky_horizon_color=Color("e8724e")
+   daylight.ground_bottom_color=Color("342c3b")
+   env.ambient_light_color=Color("c98d7e")
+   env.ambient_light_energy=.42
+  3:
+   sun.rotation_degrees=Vector3(-18,148,0)
+   sun.light_color=Color("92baff")
+   env.ambient_light_color=Color("7495cb")
+   env.ambient_light_energy=.12
+ daylight.ground_horizon_color=daylight.sky_horizon_color
+ mat.set_shader_parameter("sun_dir",sun.basis.z)
+ env.glow_enabled=(night or time_mode in [1,2]) and DisplayServer.get_name()!="headless"
+ env.glow_intensity=.72 if night else .38
+ env.glow_bloom=.035 if night else .02
+ var base_e=.14 if night else (1.08 if time_mode in [1,2] else 1.45)
+ sun.light_energy=base_e*(1.-storm*.8)
  update_visibility()
+
+func set_night(enabled):
+ set_time_mode(3 if enabled else 0)
 
 func setup(cam):
  sun.rotation_degrees=Vector3(-18,148,0)
@@ -151,6 +186,8 @@ func update_visibility():
  env.fog_sky_affect=lerpf(.015,1.,haze)
  env.fog_light_color=Color("7495b3").lerp(Color("bfd5e4"),haze)
  if night:env.fog_light_color=Color("142640").lerp(Color("243347"),haze)
+ elif time_mode==1:env.fog_light_color=Color("b3816b").lerp(Color("d9a88e"),haze)
+ elif time_mode==2:env.fog_light_color=Color("a86b5e").lerp(Color("cf8d76"),haze)
  env.fog_density=lerpf(.000009,.000038,haze)+storm*.00026
  cloud.visible=mode!=1
 
@@ -167,7 +204,8 @@ func advance(dt,cam,ll,d):
   thunder.play()
  cloud.position=cam.position
  for pair in [["cover",cover],["storm",storm],["drift",drift],["base_height",base],["flash",flash]]:mat.set_shader_parameter(pair[0],pair[1])
- sun.light_energy=(.14 if night else 1.45)*(1.-storm*.8)+flash*2
+ var base_e=.14 if night else (1.08 if time_mode in [1,2] else 1.45)
+ sun.light_energy=base_e*(1.-storm*.8)+flash*2
  rain.visible=water>.04 and cam.position.y<base+1200
  if rain.visible:
   rain.position=cam.position

@@ -36,8 +36,14 @@ var dragging=false
 var map_delay=-1.
 var remaining=Vector2.ZERO
 var traffic
+var ships
 var mp
 var last_traffic_count=0
+var has_custom_target=false
+var custom_target=Vector2.ZERO
+var custom_label=""
+var drag_origin=Vector2.ZERO
+var drag_moved=false
 var regional=[]
 var last_view=Vector3.INF
 var pins=true
@@ -334,7 +340,7 @@ func tick(pos_ll,dt):
   trail.append(ll)
   if trail.size()>1600:trail.remove_at(0)
  pump()
- var live_count=(traffic.planes.size() if traffic and traffic.enabled else 0)+(mp.pilots.size() if mp and mp.enabled else 0)
+ var live_count=(traffic.planes.size() if traffic and traffic.enabled else 0)+(ships.ships.size() if ships and ships.enabled else 0)+(mp.pilots.size() if mp and mp.enabled else 0)
  if live_count>0 or last_traffic_count!=0:
   last_traffic_count=live_count
   if visible_map:queue_redraw()
@@ -360,20 +366,57 @@ func _gui_input(event):
  if not large or not visible_map:return
  if event is InputEventMouseButton:
   if event.button_index==MOUSE_BUTTON_LEFT:
-   dragging=event.pressed
+   if event.pressed:
+    dragging=true
+    drag_origin=event.position
+    drag_moved=false
+   else:
+    var was_click=dragging and not drag_moved and not event.double_click
+    dragging=false
+    if was_click and event.position.y>=32.0 and event.position.y<=size.y-32.0:
+     set_custom_target(route.ll_at(event.position))
    if event.double_click:
     dragging=false
     route.fit(ll)
     view_changed()
+   accept_event()
+  elif event.button_index==MOUSE_BUTTON_RIGHT and event.pressed:
+   if has_custom_target:clear_custom_target()
    accept_event()
   elif event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
    var direction=1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1
    zoom_map(direction,event.position)
    accept_event()
  elif event is InputEventMouseMotion and dragging:
-  route.pan(event.relative)
-  view_changed()
+  if event.position.distance_to(drag_origin)>5.0:drag_moved=true
+  if drag_moved:
+   route.pan(event.relative)
+   view_changed()
   accept_event()
+
+func set_custom_target(dest_ll):
+ has_custom_target=true
+ custom_target=dest_ll
+ route.target=dest_ll
+ route.plan=route.arc(ll,dest_ll)
+ custom_label="%.2f°%s %.2f°%s"%[absf(dest_ll.y),"N" if dest_ll.y>=0 else "S",absf(dest_ll.x),"E" if dest_ll.x>=0 else "W"]
+ var best_d=28000.0
+ for town in regional:
+  var d_m=(town[0]-dest_ll).length()*111195.0
+  if d_m<best_d:
+   best_d=d_m
+   custom_label=town[1]
+ queue_redraw()
+
+func clear_custom_target():
+ has_custom_target=false
+ custom_label=""
+ if map and not map.airfields.is_empty():
+  var a=map.airfields[0]
+  var b=map.airfields[-1]
+  route.target=Vector2(b[3],b[2])
+  route.plan=route.arc(Vector2(a[3],a[2]),route.target)
+ queue_redraw()
 
 func keypress(k):
  match k:
@@ -463,7 +506,7 @@ func _draw():
  for i in range(1,path.size()):
   if absf(path[i].x-path[i-1].x)<size.x:draw_line(path[i-1],path[i],teal,2,true)
  var plane_pos=point(ll)
- if map.airfields.size()>1:
+ if map.airfields.size()>1 or has_custom_target:
   var planned=route.path(route.plan)
   draw_polyline(planned,Color("0b1b2b"),5.,true)
   draw_polyline(planned,Color("ed82ff"),3.,true)
@@ -515,6 +558,20 @@ func _draw():
     else:
      draw_string_outline(font,pos+Vector2(8,4),p.call,0,-1,11,3,Color("081928"))
      draw_string(font,pos+Vector2(8,4),p.call,0,-1,11,gold)
+ if ships and ships.enabled:
+  var ship_rect=Rect2(4,34 if large else 26,size.x-8,size.y-(68 if large else 52))
+  var ship_col=Color("56e0ff")
+  for s in ships.ships.values():
+   var pos=point(s.ll)
+   if not ship_rect.has_point(pos):continue
+   draw_set_transform(pos,deg_to_rad(s.heading))
+   var ship_icon=PackedVector2Array([Vector2(0,-8),Vector2(4,0),Vector2(4,7),Vector2(-4,7),Vector2(-4,0)])
+   draw_colored_polygon(ship_icon,ship_col)
+   draw_set_transform(Vector2.ZERO)
+   if ships.show_labels:
+    var slabel=s.name if not large else "%s (%s · %.1f kt)"%[s.name,s.kind_tr,s.sog]
+    draw_string_outline(font,pos+Vector2(8,4),slabel,0,-1,11,3,Color("081928"))
+    draw_string(font,pos+Vector2(8,4),slabel,0,-1,11,ship_col)
  if mp and mp.enabled:
   var mp_rect=Rect2(4,34 if large else 26,size.x-8,size.y-(68 if large else 52))
   for p in mp.pilots.values():
@@ -527,6 +584,14 @@ func _draw():
    var label=p.captain if not large else "%s  %d ft"%[p.captain,roundi(p.alt*3.28084)]
    draw_string_outline(font,pos+Vector2(10,4),label,0,-1,12 if large else 11,4,Color("081928"))
    draw_string(font,pos+Vector2(10,4),label,0,-1,12 if large else 11,teal)
+ if has_custom_target:
+  var cpos=point(custom_target)
+  if screen.has_point(cpos):
+   if large:
+    taken.append(airport_label(cpos,"Hedef: "+custom_label,Color("ed82ff"),true))
+   else:
+    draw_circle(cpos,5,Color("ed82ff"))
+    draw_circle(cpos,2.5,Color.WHITE)
  draw_set_transform(plane_pos,plane.heading)
  var arrow=PackedVector2Array([Vector2(0,-14),Vector2(10,10),Vector2(0,6),Vector2(-10,10)])
  draw_colored_polygon(arrow,teal)
@@ -534,9 +599,10 @@ func _draw():
  var h=32 if large else 24
  for y in [0,size.y-h]:draw_rect(Rect2(0,y,size.x,h),Color("081928f5"))
  if large:
-  draw_string(font,Vector2(13,21),"K ↑    "+route.labels[0].left(26)+"   →   "+route.labels[-1].left(26),0,342,15,teal)
+  var end_label=custom_label if has_custom_target else route.labels[-1].left(26)
+  draw_string(font,Vector2(13,21),"K ↑    "+route.labels[0].left(26)+"   →   "+end_label,0,342,15,teal)
   draw_string(font,Vector2(540,21),"Kalan   %.1f km     •     Hedef   %03d°"%[remaining.x,remaining.y],2,314,15,gold)
-  draw_string(font,Vector2(13,size.y-11),"Tekerlek  Yakınlaştır / uzaklaştır     •     Sürükle  Kaydır     •     Çift tık  Rotayı sığdır     •     M  Küçült",0,710,13,Color.WHITE)
+  draw_string(font,Vector2(13,size.y-11),"Tıkla  Rota seç   •   Sağ tık  Sıfırla   •   Tekerlek  Ölçek   •   Sürükle  Kaydır   •   M  Küçült",0,710,13,Color.WHITE)
   draw_string(font,Vector2(720,size.y-11),"%.1f km"%route.scale_km(),2,134,13,teal)
   draw_set_transform(Vector2(350,-38))
   draw_line(Vector2(19,54),Vector2(43,54),Color("ed82ff"),3.)

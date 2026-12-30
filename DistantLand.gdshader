@@ -5,6 +5,7 @@ uniform sampler2D dem : filter_linear, repeat_disable;
 uniform vec2 latitudes;
 uniform vec4 detail[9];
 uniform vec2 origin_offset;
+uniform vec4 city_lights[24];
 varying vec3 world;
 varying vec3 slope_normal;
 float elevation(vec2 uv){
@@ -41,5 +42,24 @@ void fragment(){
  NORMAL=mat3(VIEW_MATRIX)*n;
  ROUGHNESS=.94;
  SPECULAR=.2;
- FOG=vec4(horizon_night?vec3(.007,.019,.048):vec3(.1878,.3185,.491),smoothstep(41000.,77000.,distance(world,CAMERA_POSITION_WORLD)));
+ vec3 emit=vec3(0.);
+ float cam_dist=distance(world,CAMERA_POSITION_WORLD);
+ if(horizon_night && cam_dist>14000.){
+  for(int i=0;i<24;i++){
+   float r=city_lights[i].z;
+   if(r<=0.)continue;
+   float d=length(p-city_lights[i].xy);
+   if(d<r){
+    float fall=pow(1.-smoothstep(0.,r,d),1.8);
+    float pts=smoothstep(.76,.98,hash(floor(p*.018)));
+    vec3 tint=mix(vec3(1.,.56,.16),vec3(1.,.86,.58),hash(floor(p*.012)));
+    emit+=tint*pts*1.4*fall*city_lights[i].w;
+   }
+  }
+  EMISSION=emit;
+ }
+ vec3 fog_col=horizon_night?vec3(.007,.019,.048)+min(emit*.2,vec3(.18,.10,.03)):vec3(.1878,.3185,.491);
+ float fog_amt=smoothstep(41000.,77000.,cam_dist);
+ if(horizon_night)fog_amt*=mix(1.,.45,clamp(length(emit),0.,1.));
+ FOG=vec4(fog_col,fog_amt);
 }

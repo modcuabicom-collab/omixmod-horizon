@@ -19,6 +19,8 @@ var credits=""
 var online_count=0
 var forest=preload("res://Foliage.gd").new()
 var origin_offset=Vector2.ZERO
+var city_lights=PackedVector4Array()
+var last_city_ll=Vector2.INF
 var horizon=preload("res://DistantLand.gd").new()
 
 func _init():
@@ -27,10 +29,36 @@ func _init():
 func xy(ll):
 	return Vector2(wrapf(ll.x-center.x,-180,180)*M*cos(deg_to_rad(center.y)),(center.y-ll.y)*M)
 
+func update_city_lights(ll,towns):
+	if not towns is Dictionary:return
+	if last_city_ll!=Vector2.INF and ll.distance_to(last_city_ll)<0.15:return
+	last_city_ll=ll
+	var near=[]
+	for dx in range(-2,3):
+		for dy in range(-2,3):
+			for town in towns.get("%d,%d"%[floori(ll.x)+dx,floori(ll.y)+dy],[]):
+				var p=xy(Vector2(town[1],town[2]))
+				if p.length()<95000.0:
+					near.append([town[3],p+origin_offset])
+	near.sort_custom(func(a,b):return a[0]>b[0])
+	city_lights.resize(24)
+	for i in 24:
+		if i<near.size():
+			var pop=float(near[i][0])
+			var pos=near[i][1]
+			var r=clampf(700.0+sqrt(maxf(0.0,pop))*3.5,850.0,4500.0)
+			var w=clampf(0.45+log(1.0+pop)*0.07,0.5,1.25)
+			city_lights[i]=Vector4(pos.x,pos.y,r,w)
+		else:
+			city_lights[i]=Vector4.ZERO
+	terrain_mat.set_shader_parameter("city_lights",city_lights)
+	horizon.set_city_lights(city_lights)
+
 func setup(ll,fields,token,net):
 	center=ll
 	airfields=fields
 	online=net
+	city_lights.resize(24)
 	terrain_mat.shader=load("res://Ground.gdshader")
 	if token!="" and net:
 		source="ion…"

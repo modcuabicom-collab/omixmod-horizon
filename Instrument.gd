@@ -47,6 +47,14 @@ func centered(pt,txt,px,tint):
 func angle_label(degrees):
  return "%03d°"%posmod(roundi(degrees),360)
 
+func format_time(seconds):
+ var total=maxi(0,roundi(seconds))
+ var h=total/3600
+ var m=(total%3600)/60
+ var s=total%60
+ if h>0:return "%d:%02d:%02d"%[h,m,s]
+ return "%02d:%02d"%[m,s]
+
 func metric(x,title,value,unit,color=WHITE):
  text_at(x,18,title,11,MUTED,true)
  text_at(x,45,value,23,color,true)
@@ -91,6 +99,29 @@ func telemetry():
  text_at(882,33,"G   İNİŞ TAKIMI",11,MUTED,true)
  text_at(882,56,flight.gear_label(),15,MINT if flight.gear==1. else AMBER,true)
  text_at(882,88,"%d km/sa"%roundi(flight.speed*3.6),16,WHITE,true)
+ var f_pct=roundi(flight.fuel*100.0)
+ text_at(966,56,"YAKIT %d%%"%f_pct,11,AMBER if f_pct<=15 else MUTED,true)
+ draw_style_box(readout,Rect2(1034,62,224,52))
+ draw_line(Vector2(1142,71),Vector2(1142,105),Color("344a5e"),1.)
+ text_at(1046,79,"GEÇEN SÜRE",10,MUTED,true)
+ text_at(1046,103,format_time(flight.elapsed),17,WHITE,true)
+ var gspd=maxf(Vector2(flight.vel.x,flight.vel.z).length(),flight.speed)
+ var est_spd=flight.vr*1.65
+ if flight.limit_kmh>0.:est_spd=minf(est_spd,flight.limit_kmh/3.6*0.85)
+ var calc_spd=gspd if gspd>15.0 else maxf(est_spd,30.0)
+ var eta_txt=format_time((remaining*1000.0)/calc_spd)
+ text_at(1154,79,"KALAN SÜRE",10,MUTED,true)
+ text_at(1154,103,eta_txt,17,MINT,true)
+ draw_style_box(readout,Rect2(1034,120,224,82))
+ draw_line(Vector2(1046,147),Vector2(1246,147),Color("344a5e"),1.)
+ draw_line(Vector2(1046,174),Vector2(1246,174),Color("344a5e"),1.)
+ var ap_on=flight.ap_enabled or flight.assist
+ var ap_txt="OTOPİLOT: OTO İNİŞ" if flight.assist else ("OTOPİLOT: AÇIK" if flight.ap_enabled else "B  OTOPİLOT: KAPALI")
+ text_at(1046,139,ap_txt,12,MINT if ap_on else MUTED,true)
+ var sh_txt="HIZ SABİT: %d km/sa"%roundi(flight.hold_speed*3.6) if flight.speed_hold else "X  HIZ SABİT: KAPALI"
+ text_at(1046,166,sh_txt,12,MINT if flight.speed_hold else MUTED,true)
+ var ah_txt="İRTİFA SABİT: %d ft"%roundi(flight.hold_alt*3.28084) if flight.alt_hold else "Z  İRTİFA SABİT: KAPALI"
+ text_at(1046,193,ah_txt,12,MINT if flight.alt_hold else MUTED,true)
 
 func bezel(center):
  draw_set_transform(center)

@@ -94,7 +94,12 @@ func sync_coverage(terrain):
  for node in loaded.values():
   node.material_override.set_shader_parameter("detail",detailed)
   node.material_override.set_shader_parameter("origin_offset",terrain.origin_offset)
+  node.material_override.set_shader_parameter("city_lights",terrain.city_lights)
  if ocean:
   ocean.set_shader_parameter("detail",detailed)
   ocean.set_shader_parameter("distant",distant)
  dirty=false
+
+func set_city_lights(lights):
+ for node in loaded.values():
+  node.material_override.set_shader_parameter("city_lights",lights)

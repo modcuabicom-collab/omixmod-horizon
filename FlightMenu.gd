@@ -246,10 +246,17 @@ func setup(host):
  app.mp_toggle.add_theme_color_override("font_pressed_color",Color("062927"))
  app.mp_toggle.toggled.connect(func(on):app.mp_toggle.text="Açık" if on else "Kapalı")
  put(app.mp_toggle,239,500,197,38)
- decorate(app.mp_server)
- app.mp_server.placeholder_text="wss://omixmod-horizon.onrender.com"
- app.mp_server.text="wss://omixmod-horizon.onrender.com"
- put(app.mp_server,24,544,412,36)
+ var mp_play=Button.new()
+ decorate(mp_play)
+ mp_play.text="Multiplayer Oyna"
+ for state in ["normal","pressed","hover","focus"]:
+  mp_play.add_theme_stylebox_override(state,style("1a4c56" if state=="normal" else "246875",10,"51e3c3"))
+  mp_play.add_theme_color_override("font_"+("" if state=="normal" else state+"_")+"color",Color("f4f8ff"))
+ mp_play.pressed.connect(func():
+  app.mp_toggle.button_pressed=true
+  app.prepare_departure())
+ put(mp_play,24,544,412,38)
+ actions.append(mp_play)
  for i in 3:
   var btn=Button.new()
   decorate(btn)

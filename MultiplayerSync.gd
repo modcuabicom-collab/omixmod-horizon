@@ -13,9 +13,11 @@ var paint_id=0
 var enabled=false
 var my_id=""
 var connected=false
+var connected_banner=0.0
 var send_timer=0.0
 var reconnect_timer=0.0
 var pilots={}
+var chat_log=[]
 var overlay=Control.new()
 var font=ThemeDB.fallback_font
 var bold=FontVariation.new()
@@ -63,6 +65,7 @@ func stop():
 	for p in pilots.values():
 		if is_instance_valid(p.node):p.node.queue_free()
 	pilots.clear()
+	chat_log.clear()
 	if is_instance_valid(overlay):overlay.queue_free()
 	queue_free()
 
@@ -80,7 +83,11 @@ func tick(ll,d,dt):
 	socket.poll()
 	var st=socket.get_ready_state()
 	if st==WebSocketPeer.STATE_OPEN:
-		connected=true
+		if not connected:
+			connected=true
+			connected_banner=4.0
+		if connected_banner>0.0:
+			connected_banner=maxf(0.0,connected_banner-dt)
 		while socket.get_available_packet_count()>0:
 			var raw=socket.get_packet().get_string_from_utf8()
 			var msg=JSON.parse_string(raw)
@@ -132,12 +139,27 @@ func tick(ll,d,dt):
 		p.node.rotation=Vector3(p.pitch,-p.heading,p.bank)
 		p.node.rig.apply(p.gear)
 		p.node.spin(dt,0.7)
+	for i in range(chat_log.size()-1,-1,-1):
+		chat_log[i].ttl-=dt
+		if chat_log[i].ttl<=0.0:chat_log.remove_at(i)
 	overlay.queue_redraw()
+
+func send_chat(text):
+	var clean=text.strip_edges().left(120)
+	if clean.is_empty() or not enabled:return
+	if socket.get_ready_state()==WebSocketPeer.STATE_OPEN:
+		socket.send_text(JSON.stringify({"type":"chat","captain":captain_name,"text":clean}))
+	else:
+		chat_log.append({"captain":captain_name,"text":clean,"ttl":12.0})
+		if chat_log.size()>5:chat_log.remove_at(0)
 
 func _handle_msg(msg):
 	var t=str(msg.get("type",""))
 	if t=="welcome":
 		my_id=str(msg.get("id",""))
+	elif t=="chat":
+		chat_log.append({"captain":str(msg.get("captain","Kaptan")),"text":str(msg.get("text","")),"ttl":14.0})
+		if chat_log.size()>5:chat_log.remove_at(0)
 	elif t=="world" and msg.get("pilots") is Array:
 		var seen={}
 		for item in msg.pilots:
@@ -197,6 +219,25 @@ func _spawn_craft(p_idx,c_idx):
 
 func _draw_labels():
 	if not enabled or not is_instance_valid(cam):return
+	var st=socket.get_ready_state()
+	if st==WebSocketPeer.STATE_CONNECTING or connected_banner>0.0:
+		var msg="Multiplayer  ·  Bağlandı" if connected else "Multiplayer  ·  Bağlanıyor..."
+		var col=Color("51e3c3") if connected else Color("ffca52")
+		var msz=bold.get_string_size(msg,HORIZONTAL_ALIGNMENT_LEFT,-1,14)
+		var mbox=Rect2(Vector2(640.0-msz.x*0.5-14.0,110.0),Vector2(msz.x+28.0,30.0))
+		overlay.draw_rect(mbox,Color("071a29e8"))
+		overlay.draw_rect(mbox,col,false,1.5)
+		overlay.draw_string(bold,mbox.position+Vector2(14.0,20.0),msg,HORIZONTAL_ALIGNMENT_LEFT,-1,14,col)
+	if not chat_log.is_empty():
+		var cy=465.0
+		for entry in chat_log:
+			var line="%s: %s"%[entry.captain,entry.text]
+			var csz=bold.get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,13)
+			var cbox=Rect2(Vector2(22.0,cy-18.0),Vector2(minf(420.0,csz.x+18.0),22.0))
+			overlay.draw_rect(cbox,Color("071a29cc"))
+			overlay.draw_rect(cbox,Color("51e3c366"),false,1.0)
+			overlay.draw_string(bold,cbox.position+Vector2(8.0,15.0),line,HORIZONTAL_ALIGNMENT_LEFT,404.0,13,Color("e4f6ff"))
+			cy-=25.0
 	for p in pilots.values():
 		if not is_instance_valid(p.node) or not p.node.visible:continue
 		var world_pos=p.node.position

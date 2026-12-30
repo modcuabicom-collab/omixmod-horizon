@@ -32,7 +32,20 @@ wss.on("connection", (ws) => {
     } catch {
       return;
     }
-    if (!msg || msg.type !== "state") return;
+    if (!msg) return;
+    if (msg.type === "chat") {
+      const chatPkt = JSON.stringify({
+        type: "chat",
+        captain: String(msg.captain || "Kaptan").slice(0, 24),
+        text: String(msg.text || "").trim().slice(0, 120)
+      });
+      if (!msg.text || !String(msg.text).trim()) return;
+      for (const client of wss.clients) {
+        if (client.readyState === 1) client.send(chatPkt);
+      }
+      return;
+    }
+    if (msg.type !== "state") return;
     pilots.set(id, {
       id,
       captain: String(msg.captain || "Kaptan").slice(0, 24),

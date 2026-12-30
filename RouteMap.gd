@@ -76,6 +76,12 @@ func at(q):
  diff.x=wrapf(diff.x,-.5,.5)
  return viewport*.5+diff*(viewport.x/width)
 
+func ll_at(pixel):
+ var q=center+(pixel-viewport*.5)*(width/viewport.x)
+ var lon=wrapf(q.x*360.-180.,-180.,180.)
+ var lat=clampf(rad_to_deg(atan(sinh(PI*(1.-2.*clampf(q.y,0.,1.))))),-85.,85.)
+ return Vector2(lon,lat)
+
 func path(coords):
  var points=PackedVector2Array()
  if coords.is_empty():return points
